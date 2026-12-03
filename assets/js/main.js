@@ -27,7 +27,7 @@
     return (
       '<article class="card' + (p.status === "coming" ? " card--soon" : "") + '" id="' + esc(p.id) + '">' + media +
       '<div class="card__body">' +
-      '<p class="mono kr">' + esc(p.kr || "") + "</p>" +
+      
       "<h3>" + esc(p.name) + "</h3>" +
       '<p class="card__tag">' + esc(p.tagline) + "</p>" +
       '<p class="mono card__meta">' + (p.status === "coming" ? "<span>— coming soon</span>" : "<span>" + meta.join(" · ") + "</span>" + spice(p.spice)) + "</p>" +
@@ -46,8 +46,7 @@
     Object.keys(cats).forEach(function (key) {
       var items = products.filter(function (p) { return p.category === key; });
       if (!items.length) return;
-      html += '<section class="cat" id="cat-' + key + '"><div class="cat__head"><span class="mono">' + esc(cats[key].num) +
-        '</span><h2>' + esc(cats[key].title) + '</h2><p class="mono">' + esc(cats[key].note) + '</p></div><div class="grid">' +
+      html += '<section class="cat" id="cat-' + key + '"><div class="cat__head"><h2>' + esc(cats[key].title) + '</h2><p class="mono">' + esc(cats[key].note) + '</p></div><div class="grid">' +
         items.map(card).join("") + "</div></section>";
     });
     catalogue.innerHTML = html;
