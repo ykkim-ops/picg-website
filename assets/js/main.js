@@ -8,48 +8,37 @@
     });
   }
 
-  function chilli(n) {
-    if (!n) return '<span class="spice spice--mild">Mild</span>';
+  function spice(n) {
+    if (n == null) return "";
+    if (!n) return "<span>spice: mild</span>";
     var s = "";
-    for (var i = 0; i < 3; i++) s += '<i class="' + (i < n ? "on" : "") + '"></i>';
-    return '<span class="spice" aria-label="Spice level ' + n + ' of 3">' + s + "</span>";
+    for (var i = 0; i < 3; i++) s += i < n ? "●" : "○";
+    return "<span>spice: " + s + "</span>";
   }
 
-  function pack(p) {
-    if (p.image) {
-      return '<div class="pack pack--photo"><img src="' + esc(p.image) + '" alt="ARIH ' + esc(p.name) + '" loading="lazy"></div>';
-    }
-    var shape = p.category === "beverages" ? "pack--can" : p.category === "cup" ? "pack--cup" : "pack--bag";
-    return (
-      '<div class="pack ' + shape + '" style="--c1:' + p.colors[0] + ";--c2:" + p.colors[1] + '" aria-hidden="true">' +
-      '<span class="pack__brand">ARIH</span>' +
-      '<span class="pack__name">' + esc(p.name.replace(/^ARIH /, "")) + "</span>" +
-      "</div>"
-    );
-  }
-
+  // Pack shot for bag noodles; coming-soon items stay text-only by design.
   function card(p) {
     var meta = [];
     if (p.weight) meta.push(esc(p.weight));
     if (p.mrp) meta.push("MRP ₹" + p.mrp);
-    var badge = p.status === "available"
-      ? '<span class="badge badge--live">Available now</span>'
-      : '<span class="badge">Coming soon</span>';
+    var media = p.image
+      ? '<div class="card__img"><img src="' + esc(p.image) + '" alt="ARIH ' + esc(p.name) + ' noodles pack" loading="lazy" onerror="this.parentNode.classList.add(\'is-empty\');this.remove()"><span class="card__ph">ARIH<br>' + esc(p.name) + "</span></div>"
+      : '<div class="card__img is-soon"><span class="soon">coming<br>soon</span></div>';
     return (
-      '<article class="card" id="' + esc(p.id) + '">' +
-      pack(p) +
-      '<div class="card__body">' + badge +
-      "<h3>ARIH " + esc(p.name.replace(/^ARIH /, "")) + "</h3>" +
-      "<p>" + esc(p.tagline) + "</p>" +
-      '<div class="card__meta"><span>' + meta.join(" · ") + "</span>" + (p.category === "beverages" ? "" : chilli(p.spice)) + "</div>" +
+      '<article class="card' + (p.status === "coming" ? " card--soon" : "") + '" id="' + esc(p.id) + '">' + media +
+      '<div class="card__body">' +
+      '<p class="mono kr">' + esc(p.kr || "") + "</p>" +
+      "<h3>" + esc(p.name) + "</h3>" +
+      '<p class="card__tag">' + esc(p.tagline) + "</p>" +
+      '<p class="mono card__meta">' + (p.status === "coming" ? "<span>— coming soon</span>" : "<span>" + meta.join(" · ") + "</span>" + spice(p.spice)) + "</p>" +
       "</div></article>"
     );
   }
 
-  var featured = document.getElementById("featured-products");
-  if (featured) {
-    featured.innerHTML = products.filter(function (p) { return p.featured; }).map(card).join("");
-  }
+  function render(el, list) { if (el) el.innerHTML = list.map(card).join(""); }
+
+  render(document.getElementById("pillow-products"), products.filter(function (p) { return p.category === "pillow"; }));
+  render(document.getElementById("soon-products"), products.filter(function (p) { return p.status === "coming" && p.category !== "pillow"; }));
 
   var catalogue = document.getElementById("catalogue");
   if (catalogue) {
@@ -57,8 +46,9 @@
     Object.keys(cats).forEach(function (key) {
       var items = products.filter(function (p) { return p.category === key; });
       if (!items.length) return;
-      html += '<section class="cat" id="cat-' + key + '"><div class="cat__head"><h2>' + esc(cats[key].title) +
-        '</h2><p>' + esc(cats[key].note) + '</p></div><div class="grid">' + items.map(card).join("") + "</div></section>";
+      html += '<section class="cat" id="cat-' + key + '"><div class="cat__head"><span class="mono">' + esc(cats[key].num) +
+        '</span><h2>' + esc(cats[key].title) + '</h2><p class="mono">' + esc(cats[key].note) + '</p></div><div class="grid">' +
+        items.map(card).join("") + "</div></section>";
     });
     catalogue.innerHTML = html;
   }
